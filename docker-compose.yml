@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  flux-comfyui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        CUDA_VERSION: "${CUDA_VERSION:-12.6.3}"
+        CUDNN_VERSION: "${CUDNN_VERSION:-8.9.7}"
+        UBUNTU_VERSION: "${UBUNTU_VERSION:-22.04}"
+        PYTORCH: "${PYTORCH:-2.5.1}"
+
+    container_name: flux-comfyui
+
+    ports:
+      - "${COMFYUI_PORT:-8188}:8188"    # ComfyUI web interface
+      - "${JUPYTER_PORT:-8888}:8888"    # JupyterLab
+      - "${GRADIO_PORT:-7860}:7860"     # ai-toolkit Gradio interface
+      - "${SSH_PORT:-2222}:22"          # SSH access
+
+    volumes:
+      # Workspace directories
+      - "${WORKSPACE_DIR:-./workspace}:/workspace"
+
+      # Separate mounts for better organization (optional)
+      - "${INPUT_DIR:-./workspace/input}:/workspace/input"
+      - "${OUTPUT_DIR:-./workspace/output}:/workspace/output"
+      - "${TRAINING_DIR:-./workspace/training}:/workspace/training_set"
+      - "${LORAS_DIR:-./workspace/loras}:/workspace/LoRas"
+      - "${WORKFLOWS_DIR:-./workspace/workflows}:/workspace/workflows"
+
+      # Model cache (optional - for persistent model storage)
+      - "${MODELS_CACHE_DIR:-./models_cache}:/ComfyUI/models"
+
+    environment:
+      - JUPYTER_TOKEN=${JUPYTER_TOKEN:-flux-secure-token}
+      - HF_TOKEN=${HF_TOKEN}
+      - PUBLIC_KEY=${PUBLIC_KEY}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    # Optional: limit resources
+    # mem_limit: 16g
+    # memswap_limit: 16g
+    # shm_size: 2g
+
+    restart: unless-stopped
+
+    # Use host networking for better performance (optional)
+    # network_mode: host

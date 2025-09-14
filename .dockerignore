@@ -1,0 +1,37 @@
+# Git files
+.git
+.gitignore
+
+# Documentation (not needed in container)
+docs/
+*.md
+
+# Host-specific directories
+models/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.log
+tmp/
+temp/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
